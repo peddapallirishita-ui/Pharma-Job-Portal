@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Profile</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: system-ui, Arial, sans-serif; background: #f1f5f4; color: #17302b; }
+  header { background: #0f766e; color: #fff; padding: 14px 20px; font-weight: 700; }
+  main { max-width: 520px; margin: 24px auto; padding: 0 16px; }
+  .card { background: #fff; border-radius: 14px; padding: 24px; box-shadow: 0 4px 18px rgba(0,0,0,.07); }
+  .avatar { width: 80px; height: 80px; border-radius: 50%; background: #ccfbf1; color: #0f766e;
+            display: flex; align-items: center; justify-content: center; font-size: 30px; font-weight: 700; margin: 0 auto 10px; }
+  h1 { text-align: center; font-size: 22px; margin-bottom: 18px; }
+  dl div { padding: 10px 0; border-bottom: 1px solid #e5e7eb; }
+  dt { font-size: 12px; color: #64748b; }
+  dd { margin-top: 3px; overflow-wrap: anywhere; white-space: pre-wrap; }
+  label { display: block; font-size: 14px; margin: 12px 0 5px; }
+  label b { color: #dc2626; }
+  input, textarea { width: 100%; padding: 10px; font: inherit; border: 1px solid #cbd5e1; border-radius: 8px; }
+  button { width: 100%; padding: 12px; margin-top: 16px; border: 0; border-radius: 8px; font: inherit;
+           font-weight: 600; cursor: pointer; background: #0f766e; color: #fff; }
+  button.secondary { background: #e2e8f0; color: #17302b; margin-top: 8px; }
+  #msg { text-align: center; color: #15803d; margin-top: 12px; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<header>Pharma Job Portal</header>
+<main>
+  <div class="card">
+    <div class="avatar" id="avatar">?</div>
+    <h1>My Profile</h1>
+
+    <section id="view">
+      <dl id="details"></dl>
+      <button type="button" id="editBtn">Update my profile</button>
+    </section>
+
+    <form id="form" hidden>
+      <label for="firstName">First name <b>*</b></label>
+      <input id="firstName" name="firstName" required pattern=".*\S.*">
+      <label for="middleName">Middle name</label>
+      <input id="middleName" name="middleName">
+      <label for="lastName">Last name <b>*</b></label>
+      <input id="lastName" name="lastName" required pattern=".*\S.*">
+      <label for="phone">Phone number <b>*</b></label>
+      <input id="phone" name="phone" type="tel" required pattern="[0-9]{10}" maxlength="10" title="Enter 10 digits">
+      <label for="email">Email <b>*</b></label>
+      <input id="email" name="email" type="email" required>
+      <label for="address">Address</label>
+      <textarea id="address" name="address" rows="3"></textarea>
+      <button type="submit">Submit</button>
+      <button type="button" class="secondary" id="cancelBtn">Cancel</button>
+    </form>
+    <p id="msg" role="status"></p>
+  </div>
+</main>
+
+<script>
+  const labels = { firstName: "First name", middleName: "Middle name", lastName: "Last name",
+                   phone: "Phone number", email: "Email", address: "Address" };
+  const $ = id => document.getElementById(id);
+  // Your details (shown first). Change the text inside the quotes.
+  const myDetails = {
+    firstName: "Rishita",
+    middleName: "",
+    lastName: "Sharma",
+    phone: "9876543210",
+    email: "rishita@example.com",
+    address: "Mumbai, Maharashtra"
+  };
+  let profile = { ...myDetails };
+  // Demo storage in the browser. Replace with API calls when the database is ready.
+  try { profile = JSON.parse(localStorage.getItem("profile")) || profile; } catch (e) {}
+
+  function render() {
+    $("details").replaceChildren(...Object.entries(labels).map(([key, label]) => {
+      const row = document.createElement("div");
+      const dt = document.createElement("dt");
+      const dd = document.createElement("dd");
+      dt.textContent = label;
+      dd.textContent = profile[key] || "Not added";
+      row.append(dt, dd);
+      return row;
+    }));
+    $("avatar").textContent = ((profile.firstName || "?")[0] + (profile.lastName || "").slice(0, 1)).toUpperCase();
+  }
+
+  function showForm(editing) {
+    $("form").hidden = !editing;
+    $("view").hidden = editing;
+  }
+
+  $("editBtn").onclick = () => {
+    for (const key in labels) $(key).value = profile[key] || "";
+    $("msg").textContent = "";
+    showForm(true);
+  };
+
+  $("cancelBtn").onclick = () => showForm(false);
+
+  $("form").onsubmit = e => {
+    e.preventDefault();
+    for (const key in labels) profile[key] = $(key).value.trim();
+    try { localStorage.setItem("profile", JSON.stringify(profile)); } catch (e) {}
+    render();
+    showForm(false);
+    $("msg").textContent = "Profile updated";
+  };
+
+  render();
+</script>
+</body>
+</html>
